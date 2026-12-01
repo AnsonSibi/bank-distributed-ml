@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+outputs/stream/_chk/
+metastore_db/
+derby.log

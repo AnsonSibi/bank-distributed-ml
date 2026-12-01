@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- single node, so one replica is all we can have -->
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.namenode.name.dir</name><value>${user.home}/.bank_dml/hdfs/namenode</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>${user.home}/.bank_dml/hdfs/datanode</value></property>
+  <!-- default 128 MB block; the ingest script overrides it per file to show splitting -->
+  <property><name>dfs.blocksize</name><value>134217728</value></property>
+  <property><name>dfs.namenode.fs-limits.min-block-size</name><value>65536</value></property>
+  <property><name>dfs.permissions.enabled</name><value>false</value></property>
+</configuration>

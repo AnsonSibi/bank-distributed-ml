@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- embedded Derby metastore: fine for a single-user learning setup -->
+  <property><name>javax.jdo.option.ConnectionURL</name>
+    <value>jdbc:derby:;databaseName=__HOME__/.bank_dml/metastore_db;create=true</value></property>
+  <property><name>javax.jdo.option.ConnectionDriverName</name><value>org.apache.derby.iapi.jdbc.AutoloadedDriver</value></property>
+  <property><name>hive.metastore.warehouse.dir</name><value>/user/hive/warehouse</value></property>
+  <property><name>hive.metastore.schema.verification</name><value>false</value></property>
+  <property><name>hive.exec.scratchdir</name><value>/tmp/hive</value></property>
+  <property><name>hive.exec.local.scratchdir</name><value>__HOME__/.bank_dml/hive-local</value></property>
+  <property><name>hive.downloaded.resources.dir</name><value>__HOME__/.bank_dml/hive-resources</value></property>
+  <property><name>hive.server2.enable.doAs</name><value>false</value></property>
+  <!-- run queries as MapReduce jobs on YARN (no Tez cluster here) -->
+  <property><name>hive.execution.engine</name><value>mr</value></property>
+  <property><name>hive.exec.dynamic.partition</name><value>true</value></property>
+  <property><name>hive.exec.dynamic.partition.mode</name><value>nonstrict</value></property>
+  <property><name>hive.stats.autogather</name><value>true</value></property>
+  <property><name>hive.cli.print.header</name><value>true</value></property>
+  <property><name>hive.support.concurrency</name><value>false</value></property>
+  <property><name>hive.strict.managed.tables</name><value>false</value></property>
+  <property><name>hive.create.as.insert.only</name><value>false</value></property>
+  <property><name>metastore.create.as.acid</name><value>false</value></property>
+  <property><name>hive.server2.logging.operation.enabled</name><value>false</value></property>
+  <!-- HiveServer2 (thrift on localhost:10000), simple auth for a local single-user setup -->
+  <property><name>hive.server2.thrift.port</name><value>10000</value></property>
+  <property><name>hive.server2.thrift.bind.host</name><value>localhost</value></property>
+  <property><name>hive.server2.authentication</name><value>NOSASL</value></property>
+  <property><name>hive.server2.webui.port</name><value>10002</value></property>
+  <!-- Hadoop 3.5 no longer ships commons-collections 3.x, Hive's map tasks still need it -> ship it as an aux jar -->
+  <property><name>hive.aux.jars.path</name><value>file:///opt/homebrew/opt/hive/libexec/lib/commons-collections-3.2.2.jar</value></property>
+  <!-- build map-join hash tables inside HiveServer2; the separate child JVM fails to start on macOS -->
+  <property><name>hive.exec.submit.local.task.via.child</name><value>false</value></property>
+</configuration>

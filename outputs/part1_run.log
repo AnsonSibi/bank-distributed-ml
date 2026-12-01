@@ -1,0 +1,118 @@
+=============== 1. HDFS directory layout ===============
+Found 3 items
+drwxr-xr-x   - ansonsibi supergroup          0 2026-11-17 07:37 /bank/mapreduce
+drwxr-xr-x   - ansonsibi supergroup          0 2026-11-17 07:37 /bank/processed
+drwxr-xr-x   - ansonsibi supergroup          0 2026-11-17 07:37 /bank/raw
+=============== 2. ingest bank.csv into HDFS ===============
+Found 1 items
+-rw-r--r--   1 ansonsibi supergroup    366.7 K 2026-11-17 07:37 /bank/raw/bank.csv
+--- first 5 lines stored in HDFS
+age,job,marital,education,default,balance,housing,loan,contact,day,month,duration,campaign,pdays,previous,poutcome,y
+30,unemployed,married,primary,no,1787,no,no,cellular,19,oct,79,1,-1,0,unknown,no
+33,services,married,secondary,no,4789,yes,yes,cellular,11,may,220,1,339,4,failure,no
+35,management,single,tertiary,no,1350,yes,no,cellular,16,apr,185,1,330,1,failure,no
+30,management,married,tertiary,no,1476,yes,yes,unknown,3,jun,199,4,-1,0,unknown,no
+--- line count read back from HDFS
+    4522
+=============== 3. how HDFS stored the file (blocks / replication) ===============
+FSCK started by ansonsibi (auth:SIMPLE) from /127.0.0.1 for path /bank/raw/bank.csv at Tue Nov 17 07:37:54 IST 2026
+/bank/raw/bank.csv 375542 bytes, replicated: replication=1, 3 block(s):  OK
+0. BP-1944529541-10.84.169.217-1794881164774:blk_1073741826_1002 len=131072 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-6a42724c-ca51-4a7c-aba5-c17fe5140019,DISK]]
+1. BP-1944529541-10.84.169.217-1794881164774:blk_1073741827_1003 len=131072 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-6a42724c-ca51-4a7c-aba5-c17fe5140019,DISK]]
+2. BP-1944529541-10.84.169.217-1794881164774:blk_1073741828_1004 len=113398 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-6a42724c-ca51-4a7c-aba5-c17fe5140019,DISK]]
+Status: HEALTHY
+ Total blocks (validated):	3 (avg. block size 125180 B)
+ Average block replication:	1.0
+The filesystem under path '/bank/raw/bank.csv' is HEALTHY
+name=bank.csv  size=375542 bytes  blocksize=131072  replication=1
+0        0        /bank/mapreduce
+0        0        /bank/processed
+366.7 K  366.7 K  /bank/raw
+=============== 4. MapReduce job A: map-only cleaning (ETL) ===============
+2026-11-17 07:38:02,644 INFO mapreduce.Job: Running job: job_1794881176296_0001
+2026-11-17 07:38:11,803 INFO mapreduce.Job:  map 0% reduce 0%
+2026-11-17 07:38:21,924 INFO mapreduce.Job:  map 100% reduce 0%
+2026-11-17 07:38:31,034 INFO mapreduce.Job: Job job_1794881176296_0001 completed successfully
+		Launched map tasks=3
+		Map input records=4522
+		Map output records=4521
+		Kept=4521
+Found 4 items
+-rw-r--r--   1 ansonsibi supergroup          0 2026-11-17 07:38 /bank/processed/bank_clean/_SUCCESS
+-rw-r--r--   1 ansonsibi supergroup     140111 2026-11-17 07:38 /bank/processed/bank_clean/part-00000
+-rw-r--r--   1 ansonsibi supergroup     140259 2026-11-17 07:38 /bank/processed/bank_clean/part-00001
+-rw-r--r--   1 ansonsibi supergroup     121311 2026-11-17 07:38 /bank/processed/bank_clean/part-00002
+30	unemployed	married	primary	no	1787	no	no	cellular	19	oct	79	1	-1	0	unknown	0	30-39	0
+33	services	married	secondary	no	4789	yes	yes	cellular	11	may	220	1	339	4	failure	0	30-39	1
+35	management	single	tertiary	no	1350	yes	no	cellular	16	apr	185	1	330	1	failure	0	30-39	1
+cat: Unable to write to output stream.
+=============== 5. MapReduce job B: subscription stats by job ===============
+2026-11-17 07:38:39,018 INFO mapreduce.Job: Running job: job_1794881176296_0002
+2026-11-17 07:39:22,539 INFO mapreduce.Job: Job job_1794881176296_0002 completed successfully
+		Launched map tasks=3
+		Launched reduce tasks=2
+		Map output records=4521
+		Combine input records=4521
+		Combine output records=36
+		Reduce shuffle bytes=1133
+		Reduce input records=36
+		ValidRows=4521
+key | customers | subscribed | rate_% | avg_balance | avg_duration
+retired	230	54	23.48	2319.19	285.66
+student	84	19	22.62	1543.82	248.69
+unknown	38	7	18.42	1501.71	216.92
+management	969	131	13.52	1766.93	260.54
+housemaid	112	14	12.50	2083.80	292.63
+admin.	478	58	12.13	1226.74	234.67
+self-employed	183	20	10.93	1392.41	264.13
+technician	768	83	10.81	1331.00	252.18
+unemployed	128	13	10.16	1089.42	301.27
+services	417	38	9.11	1103.96	262.49
+entrepreneur	168	15	8.93	1645.12	285.48
+blue-collar	946	69	7.29	1085.16	278.16
+=============== 5. MapReduce job B: subscription stats by age_group ===============
+2026-11-17 07:39:29,911 INFO mapreduce.Job: Running job: job_1794881176296_0003
+2026-11-17 07:40:13,397 INFO mapreduce.Job: Job job_1794881176296_0003 completed successfully
+		Launched map tasks=3
+		Launched reduce tasks=2
+		Map output records=4521
+		Combine input records=4521
+		Combine output records=15
+		Reduce shuffle bytes=452
+		Reduce input records=15
+		ValidRows=4521
+key | customers | subscribed | rate_% | avg_balance | avg_duration
+60+	174	55	31.61	2754.21	308.47
+18-29	482	74	15.35	1058.10	274.23
+30-39	1808	185	10.23	1298.15	267.22
+40-49	1203	123	10.22	1474.69	260.01
+50-59	854	84	9.84	1547.42	247.76
+=============== 5. MapReduce job B: subscription stats by month ===============
+2026-11-17 07:40:21,134 INFO mapreduce.Job: Running job: job_1794881176296_0004
+2026-11-17 07:41:04,698 INFO mapreduce.Job: Job job_1794881176296_0004 completed successfully
+		Launched map tasks=3
+		Launched reduce tasks=2
+		Map output records=4521
+		Combine input records=4521
+		Combine output records=36
+		Reduce shuffle bytes=910
+		Reduce input records=36
+		ValidRows=4521
+key | customers | subscribed | rate_% | avg_balance | avg_duration
+oct	80	37	46.25	2738.65	272.80
+dec	20	9	45.00	3567.15	416.90
+mar	49	21	42.86	2049.53	198.90
+sep	52	17	32.69	1589.35	215.73
+apr	293	56	19.11	1658.06	294.35
+feb	222	38	17.12	1319.04	255.70
+aug	633	79	12.48	1454.56	243.74
+jan	148	16	10.81	976.36	269.54
+jun	531	55	10.36	1884.79	252.43
+nov	389	39	10.03	2603.15	272.07
+jul	706	61	8.64	789.47	271.21
+may	1398	93	6.65	1104.17	267.32
+=============== 6. copy results back to local disk ===============
+total 24
+-rw-r--r--@ 1 ansonsibi  staff  171 Nov 17 07:41 by_age_group.tsv
+-rw-r--r--@ 1 ansonsibi  staff  453 Nov 17 07:41 by_job.tsv
+-rw-r--r--@ 1 ansonsibi  staff  376 Nov 17 07:41 by_month.tsv
